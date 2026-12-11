@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>crisluchoHEN</title>
+  <style>
+    :root{color-scheme:dark;--red:#e53935;--bg:#101010;--panel:#1b1b1b;--muted:#aaa}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at top,#351010 0,#101010 42%);color:#f5f5f5;font:16px Arial,Helvetica,sans-serif;min-height:100vh}
+    header{padding:24px 18px 16px;text-align:center;border-bottom:1px solid #542020}
+    .logo{font-size:clamp(27px,5vw,42px);font-weight:800;letter-spacing:1px}
+    .logo span{color:var(--red)}
+    .sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:7px}
+    main{max-width:850px;margin:22px auto;padding:0 14px}
+    .notice{background:#291717;border:1px solid #713030;border-radius:10px;padding:12px 14px;color:#ffdede;font-size:13px;line-height:1.45;margin-bottom:16px}
+    nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:15px}
+    button{font:inherit;cursor:pointer}
+    .tab,.action{background:#202020;border:1px solid #444;color:#eee;border-radius:9px;padding:14px 10px}
+    .tab[aria-selected=true],.action.primary{background:#6f1717;border-color:var(--red)}
+    .tab:focus-visible,.action:focus-visible{outline:3px solid #ff7777;outline-offset:2px}
+    .panel{display:none;background:rgba(27,27,27,.96);border:1px solid #393939;border-radius:12px;padding:18px}
+    .panel.active{display:block}
+    h2{font-size:19px;margin:0 0 15px}
+    .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #333}
+    .item:last-child{border:0}
+    .muted{color:var(--muted);font-size:13px}
+    .pill{border:1px solid #555;border-radius:20px;padding:5px 9px;color:#ddd;font-size:12px}
+    .toggle{width:48px;height:28px;accent-color:var(--red)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+    .action{padding:11px 14px}
+    .value{color:#ff7777;font-weight:bold}
+    footer{text-align:center;color:#888;font-size:12px;padding:22px}
+    @media(min-width:600px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">crislucho<span>HEN</span></div>
+  <div class="sub">INTERFAZ WEB · V1.0</div>
+</header>
+<main>
+  <div class="notice"><strong>Modo interfaz:</strong> esta página es un panel web de demostración. No activa HEN, no modifica la PS4 y no puede consultar datos internos de la consola.</div>
+  <nav aria-label="Secciones">
+    <button class="tab" data-tab="system" aria-selected="true">Sistema</button>
+    <button class="tab" data-tab="performance" aria-selected="false">Rendimiento</button>
+    <button class="tab" data-tab="plugins" aria-selected="false">Plugins</button>
+    <button class="tab" data-tab="settings" aria-selected="false">Ajustes</button>
+  </nav>
+
+  <section class="panel active" id="system">
+    <h2>Información del sistema</h2>
+    <div class="item"><div>Plataforma<br><span class="muted">Interfaz ejecutada en navegador</span></div><span class="pill">WebKit</span></div>
+    <div class="item"><div>Consola objetivo<br><span class="muted">Perfil seleccionado para el proyecto</span></div><span class="value">PS4 Pro / Slim</span></div>
+    <div class="item"><div>Firmware objetivo<br><span class="muted">No detectado automáticamente</span></div><span class="value">14.04</span></div>
+    <div class="item"><div>Estado del panel</div><span class="pill">En ejecución</span></div>
+  </section>
+
+  <section class="panel" id="performance">
+    <h2>Rendimiento</h2>
+    <div class="item"><div>Contador FPS<br><span class="muted">Dato de demostración, no mide la consola</span></div><span class="value">-- FPS</span></div>
+    <div class="item"><div>Monitor de temperatura<br><span class="muted">No disponible desde una página web</span></div><span class="pill">Sin acceso</span></div>
+    <p class="muted">El navegador de PS4 mantiene las páginas aisladas del sistema. Por eso estos datos no se pueden leer desde HTML.</p>
+  </section>
+
+  <section class="panel" id="plugins">
+    <h2>Administrador de plugins</h2>
+    <div class="item"><div>Gestor de plugins<br><span class="muted">Vista de interfaz solamente</span></div><span class="pill">Demo</span></div>
+    <p class="muted">No se pueden instalar ni cargar archivos PRX/SPR​​X desde esta página.</p>
+    <button class="action" id="pluginInfo">Ver información</button>
+    <p id="pluginMessage" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="settings">
+    <h2>Configuración del panel</h2>
+    <div class="item"><div>Animaciones de interfaz<br><span class="muted">Preferencia guardada en este navegador</span></div><input class="toggle" id="animations" type="checkbox" checked></div>
+    <div class="item"><div>Confirmar acciones<br><span class="muted">Mostrar confirmación al pulsar botones</span></div><input class="toggle" id="confirm" type="checkbox"></div>
+    <div class="actions"><button class="action primary" id="save">Guardar ajustes</button><button class="action" id="reset">Restablecer</button></div>
+    <p id="settingsMessage" class="muted" aria-live="polite"></p>
+  </section>
+</main>
+<footer>crisluchoHEN V1.0 · Proyecto comunitario independiente · No afiliado a GoldHEN</footer>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.tab')];
+  const panels = [...document.querySelectorAll('.panel')];
+  function showTab(id){
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    panels.forEach(p => p.classList.toggle('active', p.id === id));
+  }
+  tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  const animations = document.getElementById('animations');
+  const confirmToggle = document.getElementById('confirm');
+  const message = document.getElementById('settingsMessage');
+  try {
+    const saved = JSON.parse(localStorage.getItem('crisluchoHEN-settings') || '{}');
+    if (typeof saved.animations === 'boolean') animations.checked = saved.animations;
+    if (typeof saved.confirm === 'boolean') confirmToggle.checked = saved.confirm;
+  } catch (_) {}
+  document.getElementById('save').addEventListener('click', () => {
+    try {
+      localStorage.setItem('crisluchoHEN-settings', JSON.stringify({
+        animations: animations.checked, confirm: confirmToggle.checked
+      }));
+      message.textContent = 'Ajustes guardados en este navegador.';
+    } catch (_) { message.textContent = 'Este navegador no permitió guardar los ajustes.'; }
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    if (confirmToggle.checked && !window.confirm('¿Restablecer los ajustes del panel?')) return;
+    animations.checked = true; confirmToggle.checked = false;
+    try { localStorage.removeItem('crisluchoHEN-settings'); } catch (_) {}
+    message.textContent = 'Ajustes restablecidos.';
+  });
+  document.getElementById('pluginInfo').addEventListener('click', () => {
+    document.getElementById('pluginMessage').textContent =
+      'Esta sección es informativa: la carga real de plugins requiere software nativo compatible.';
+  });
+})();
+</script>
+</body>
+</html>
